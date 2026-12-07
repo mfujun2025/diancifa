@@ -14,7 +14,8 @@
 | 产品中心 | `products.html` | 8 款产品网格，支持分类筛选与关键词搜索 |
 | 产品详情 | `products/*.html` | 每款独立详情页：大图、参数表、特点、应用、选型须知、询价按钮 |
 | 技术指南 | `guides.html` | 文章列表、文章元信息、按主题快速跳转到长文章节 |
-| 技术长文 | `guides/solenoid-valve-guide.html` | 约 1.1 万字：原理、类型、参数、场景、选型、安装维护、故障排查、误区、FAQ、结语；含目录与相关产品 |
+| 技术长文 · 系统指南 | `guides/solenoid-valve-guide.html` | 约 1.1 万字：原理、类型、参数、场景、选型、安装维护、故障排查、误区、FAQ、结语；含目录与相关产品 |
+| 技术长文 · 选型对照 | `guides/solenoid-valve-comparison.html` | 约 6600 字：电磁阀 / 电动阀 / 气动阀的驱动方式、动作目标、断电行为、配套条件与维护成本对比，按场景选型速查表、混合方案与改造路径、FAQ |
 | 关于我们 | `about.html` | 站点定位、服务内容、工作方式 |
 | 联系我们 | `contact.html` | 邮箱 / QQ / 一键复制 / 询价入口 |
 | 询价订购 | `inquiry.html` | 询价单表单（生成邮件 + 复制内容），支持 `?model=` 带入型号 |
@@ -32,7 +33,8 @@
 ├── products/                 # 8 个产品详情页
 ├── guides/                   # 技术长文详情页（由 Markdown 生成）
 ├── content/                  # 长文 Markdown 源文件
-│   └── solenoid-valve-guide.md
+│   ├── solenoid-valve-guide.md      # 系统指南（约 1.1 万字）
+│   └── solenoid-valve-comparison.md # 选型对照（约 6600 字）
 ├── assets/
 │   ├── css/style.css         # 全站样式（含响应式断点 1024 / 820 / 600）
 │   ├── js/main.js            # 导航、筛选、复制、询价表单、目录高亮、toast
@@ -71,7 +73,7 @@ python tools/build.py
 
 长文源文件放在 `content/*.md`，由 `tools/mdrender.py` 渲染：支持标题、段落、表格、加粗、行内代码与链接；先做 HTML 转义再还原受支持的标记。章节目录、FAQ 折叠块、字数、阅读时长，以及 `Article` / `FAQPage` / `BreadcrumbList` 结构化数据均由 `tools/build.py` 自动生成，无需手工维护。
 
-新增一篇文章时：把 Markdown 放入 `content/`，参照 `build_guide_article()` 增加生成函数，在 `build_guides()` 的文章列表登记，并把新路径加入 `build_misc()` 的 `paths`（sitemap）。
+新增一篇文章时只需三步：① 把 Markdown 放入 `content/`（FAQ 用 `### 问：xxx？` 的 H3 形式写在「常见问题」章节下，渲染器会自动转成折叠块并收集结构化数据；站内链接用 `{{B}}` 占位符）；② 在 `tools/build.py` 顶部的 `GUIDE_ARTICLES` 登记表里添加一条 `slug` / `tag` / `deck` / `path` / `desc` / `keywords`；③ 运行 `python tools/build.py`。栏目页卡片、目录跳转、详情页、结构化数据与 sitemap 会自动同步，无需改其他代码。
 
 ## 部署与访问
 

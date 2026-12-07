@@ -21,17 +21,37 @@ EMAIL = "548827878@qq.com"
 QQ = "548827878"
 BRAND = "电磁阀.cn"
 SITE = "https://xn--wnyq9e038a.cn"  # 电磁阀.cn 的 punycode 形式
-TODAY = "2026-11-06"
+TODAY = "2026-12-07"
 
 # 技术指南栏目：Markdown 源文件 → 栏目页 + 长文详情页
-GUIDE_SLUG = "solenoid-valve-guide"
-GUIDE_MD = "content/" + GUIDE_SLUG + ".md"
-GUIDE_PATH = "guides/" + GUIDE_SLUG + ".html"
-GUIDE_DESC = (
-    "约 1.1 万字电磁阀系统长文：讲清电磁阀工作原理、直动式与先导式结构差异、类型与关键参数、"
-    "典型应用场景、电磁阀选型流程、安装维护要点与电磁阀故障排查思路，并附常见问题解答，"
-    "面向工业自动化、设备维护与采购读者。"
-)
+# 每篇文章登记 slug（content/<slug>.md）、线上路径、摘要与关键词，改内容后重跑即可
+GUIDE_ARTICLES = [
+    {
+        "slug": "solenoid-valve-guide",
+        "tag": "系统指南 · 原理与故障",
+        "deck": "从电磁阀工作原理到电磁阀选型与电磁阀故障排查，按十个章节系统梳理现场最常遇到的判断依据与处理顺序，附参数核对清单和常见问题。",
+        "path": "guides/solenoid-valve-guide.html",
+        "desc": (
+            "约 1.1 万字电磁阀系统长文：讲清电磁阀工作原理、直动式与先导式结构差异、类型与关键参数、"
+            "典型应用场景、电磁阀选型流程、安装维护要点与电磁阀故障排查思路，并附常见问题解答，"
+            "面向工业自动化、设备维护与采购读者。"
+        ),
+        "keywords": "电磁阀,电磁阀工作原理,电磁阀选型,电磁阀故障,电磁阀类型,电磁阀参数," + BRAND,
+    },
+    {
+        "slug": "solenoid-valve-comparison",
+        "tag": "选型对照 · 类型决策",
+        "deck": "对比电磁阀、电动阀与气动阀在驱动方式、动作目标、断电行为与配套条件上的差异，先确认类型再核对参数，附按场景速查表与询价清单。",
+        "path": "guides/solenoid-valve-comparison.html",
+        "desc": (
+            "约 7000 字选型对照长文：对比电磁阀、电动阀与气动阀在驱动方式、动作目标、断电行为、"
+            "配套条件与维护成本上的差异，给出按场景的选型速查表、混合方案与改造路径，"
+            "帮读者在询价前先确认类型。"
+        ),
+        "keywords": "电磁阀怎么选,电磁阀和电动阀的区别,气动阀和电磁阀的区别,电磁阀选型,电动阀,气动阀," + BRAND,
+    },
+]
+GUIDE_PATH = GUIDE_ARTICLES[0]["path"]  # 首页等入口默认指向第一篇
 
 CATEGORIES = [
     ("all", "全部产品"),
@@ -1108,21 +1128,43 @@ def build_domains():
 # =========================================================
 # 技术指南栏目 / 长文详情页
 # =========================================================
-def _guide(base):
-    """读取 Markdown 源文并渲染一次；栏目页与详情页复用解析结果。"""
-    return render_markdown((ROOT / GUIDE_MD).read_text(encoding="utf-8"), base=base)
+def _guide(article, base):
+    """读取某篇 Markdown 源文并渲染一次；栏目页与详情页复用解析结果。"""
+    return render_markdown((ROOT / ("content/" + article["slug"] + ".md")).read_text(encoding="utf-8"), base=base)
+
+
+def _guide_cards(articles):
+    """生成栏目页文章卡片列表。"""
+    cards = []
+    for art in articles:
+        g = _guide(art, "")
+        words = "约 %.1f 万字" % (g["cjk"] / 10000)
+        minutes = max(1, round(g["cjk"] / 450))
+        cards.append(f'''      <article class="guide-card">
+        <div class="guide-card__main">
+          <span class="guide-card__tag">{html_escape(art["tag"])}</span>
+          <h2><a href="{art["path"]}">{html_escape(g["title"])}</a></h2>
+          <p>{art["desc"]}</p>
+          <div class="guide-card__meta"><span>更新：{TODAY}</span><span>{words}</span><span>预计阅读 {minutes} 分钟</span><span>{len(g["toc"])} 个章节 · {len(g["faq"])} 条常见问题</span></div>
+        </div>
+        <div class="guide-card__side">
+          <a class="btn btn-primary" href="{art["path"]}">阅读全文 →</a>
+          <a class="btn btn-outline" href="inquiry.html">按工况询价</a>
+        </div>
+      </article>''')
+    return "\n".join(cards)
 
 
 def build_guides():
     B = ""
-    g = _guide(B)
-    words = "约 %.1f 万字" % (g["cjk"] / 10000)
-    minutes = max(1, round(g["cjk"] / 450))
-    title_text = html_escape(g["title"])
-    topics = "".join(
-        '<a class="topic-chip" href="' + GUIDE_PATH + "#" + sid + '">' + html_escape(label) + "</a>"
-        for sid, label in g["toc"] if label not in ("常见问题", "结语")
-    )
+    articles = GUIDE_ARTICLES
+    topics = ""
+    for art in articles:
+        g = _guide(art, "")
+        topics += "".join(
+            '<a class="topic-chip" href="' + art["path"] + "#" + sid + '">' + html_escape(label) + "</a>"
+            for sid, label in g["toc"] if label not in ("常见问题", "结语")
+        )
 
     hero = '''<section class="guide-hero">
   <div class="container">
@@ -1137,18 +1179,7 @@ def build_guides():
   <div class="container">
     <div class="section-head"><span class="eyebrow">LATEST ARTICLES</span><h2>全部文章</h2><p>按主题成体系展开，附参数核对清单与常见问题。</p></div>
     <div class="guide-list">
-      <article class="guide-card">
-        <div class="guide-card__main">
-          <span class="guide-card__tag">选型与维护 · 系统长文</span>
-          <h2><a href="{GUIDE_PATH}">{title_text}</a></h2>
-          <p>{GUIDE_DESC}</p>
-          <div class="guide-card__meta"><span>更新：{TODAY}</span><span>{words}</span><span>预计阅读 {minutes} 分钟</span><span>{len(g["toc"])} 个章节 · {len(g["faq"])} 条常见问题</span></div>
-        </div>
-        <div class="guide-card__side">
-          <a class="btn btn-primary" href="{GUIDE_PATH}">阅读全文 →</a>
-          <a class="btn btn-outline" href="inquiry.html">按工况询价</a>
-        </div>
-      </article>
+{_guide_cards(articles)}
     </div>
   </div>
 </section>'''
@@ -1169,6 +1200,10 @@ def build_guides():
   </div>
 </section>'''
 
+    entities = []
+    for i, art in enumerate(articles, start=1):
+        g = _guide(art, "")
+        entities.append({"@type": "ListItem", "position": i, "name": g["title"], "url": SITE + "/" + art["path"]})
     ld = json.dumps({
         "@context": "https://schema.org",
         "@type": "CollectionPage",
@@ -1176,9 +1211,7 @@ def build_guides():
         "description": "电磁阀工作原理、类型划分、关键参数、选型流程、安装维护与故障排查的中文技术文章合集。",
         "url": SITE + "/guides.html",
         "inLanguage": "zh-CN",
-        "mainEntity": {"@type": "ItemList", "itemListElement": [
-            {"@type": "ListItem", "position": 1, "name": g["title"], "url": SITE + "/" + GUIDE_PATH}
-        ]},
+        "mainEntity": {"@type": "ItemList", "itemListElement": entities},
     }, ensure_ascii=False)
     body = hero + listing + quick + help_block
     write("guides.html", page(
@@ -1190,28 +1223,30 @@ def build_guides():
 
 
 def build_guide_article():
+    """为每篇登记的长文生成详情页（目录、面包屑、Article/FAQPage/BreadcrumbList 结构化数据、相关产品）。"""
     B = "../"
-    g = _guide(B)
-    words = "约 %.1f 万字" % (g["cjk"] / 10000)
-    minutes = max(1, round(g["cjk"] / 450))
-    title_text = html_escape(g["title"])
-    toc = "".join(
-        '<li><a href="#' + sid + '">' + html_escape(label) + "</a></li>" for sid, label in g["toc"]
-    )
-    article_html = g["html"]
-    related_cards = "".join(product_card(PRODUCTS[i], B, B + "products/") for i in (0, 1, 4))
+    for art in GUIDE_ARTICLES:
+        g = _guide(art, B)
+        words = "约 %.1f 万字" % (g["cjk"] / 10000)
+        minutes = max(1, round(g["cjk"] / 450))
+        title_text = html_escape(g["title"])
+        toc = "".join(
+            '<li><a href="#' + sid + '">' + html_escape(label) + "</a></li>" for sid, label in g["toc"]
+        )
+        article_html = g["html"]
+        related_cards = "".join(product_card(PRODUCTS[i], B, B + "products/") for i in (0, 1, 4))
 
-    hero = f'''<section class="article-hero" id="top">
+        hero = f'''<section class="article-hero" id="top">
   <div class="container">
-    <div class="breadcrumb"><a href="{B}index.html">首页</a><span>/</span><a href="{B}guides.html">技术指南</a><span>/</span>电磁阀完全指南</div>
-    <span class="article-tag">技术指南 · 选型与维护</span>
+    <div class="breadcrumb"><a href="{B}index.html">首页</a><span>/</span><a href="{B}guides.html">技术指南</a><span>/</span>{html_escape(art["tag"])}</div>
+    <span class="article-tag">{html_escape(art["tag"])}</span>
     <h1>{title_text}</h1>
-    <p class="article-deck">从电磁阀工作原理到电磁阀选型与电磁阀故障排查，按十个章节系统梳理现场最常遇到的判断依据与处理顺序，附参数核对清单和常见问题。</p>
+    <p class="article-deck">{art["deck"]}</p>
     <div class="article-meta"><span>更新：{TODAY}</span><span>{words}</span><span>预计阅读 {minutes} 分钟</span><span>面向：工业自动化 / 设备维护 / 采购</span></div>
   </div>
 </section>'''
 
-    article = f'''<section class="section article-section">
+        article = f'''<section class="section article-section">
   <div class="container article-layout">
     <aside class="article-toc" aria-label="本文目录">
       <div class="toc-inner">
@@ -1227,7 +1262,7 @@ def build_guide_article():
   </div>
 </section>'''
 
-    related = f'''<section class="section section--soft">
+        related = f'''<section class="section section--soft">
   <div class="container">
     <div class="section-head"><span class="eyebrow">RELATED PRODUCTS</span><h2>相关产品与延伸阅读</h2><p>对照具体型号的参数，或直接提交工况信息获取选型建议。</p></div>
     <div class="product-grid">{related_cards}</div>
@@ -1240,36 +1275,36 @@ def build_guide_article():
   </div>
 </section>'''
 
-    faq_entities = [
-        {"@type": "Question", "name": item["q"],
-         "acceptedAnswer": {"@type": "Answer", "text": item["a"]}}
-        for item in g["faq"]
-    ]
-    ld = json.dumps({
-        "@context": "https://schema.org",
-        "@graph": [
-            {"@type": "BreadcrumbList", "itemListElement": [
-                {"@type": "ListItem", "position": 1, "name": "首页", "item": SITE + "/"},
-                {"@type": "ListItem", "position": 2, "name": "技术指南", "item": SITE + "/guides.html"},
-                {"@type": "ListItem", "position": 3, "name": g["title"], "item": SITE + "/" + GUIDE_PATH},
-            ]},
-            {"@type": "Article", "headline": g["title"], "description": GUIDE_DESC,
-             "inLanguage": "zh-CN", "wordCount": g["cjk"],
-             "datePublished": TODAY, "dateModified": TODAY,
-             "author": {"@type": "Organization", "name": BRAND, "url": SITE + "/"},
-             "publisher": {"@type": "Organization", "name": BRAND, "url": SITE + "/"},
-             "mainEntityOfPage": {"@type": "WebPage", "@id": SITE + "/" + GUIDE_PATH},
-             "keywords": "电磁阀,电磁阀工作原理,电磁阀选型,电磁阀故障"},
-            {"@type": "FAQPage", "mainEntity": faq_entities},
-        ],
-    }, ensure_ascii=False)
-    body = hero + article + related
-    write(GUIDE_PATH, page(
-        g["title"] + " | " + BRAND,
-        GUIDE_DESC,
-        body, B, "guides", GUIDE_PATH, og_type="article",
-        keywords="电磁阀,电磁阀工作原理,电磁阀选型,电磁阀故障,电磁阀类型,电磁阀参数," + BRAND,
-        jsonld='<script type="application/ld+json">' + ld + '</script>'))
+        faq_entities = [
+            {"@type": "Question", "name": item["q"],
+             "acceptedAnswer": {"@type": "Answer", "text": item["a"]}}
+            for item in g["faq"]
+        ]
+        ld = json.dumps({
+            "@context": "https://schema.org",
+            "@graph": [
+                {"@type": "BreadcrumbList", "itemListElement": [
+                    {"@type": "ListItem", "position": 1, "name": "首页", "item": SITE + "/"},
+                    {"@type": "ListItem", "position": 2, "name": "技术指南", "item": SITE + "/guides.html"},
+                    {"@type": "ListItem", "position": 3, "name": g["title"], "item": SITE + "/" + art["path"]},
+                ]},
+                {"@type": "Article", "headline": g["title"], "description": art["desc"],
+                 "inLanguage": "zh-CN", "wordCount": g["cjk"],
+                 "datePublished": TODAY, "dateModified": TODAY,
+                 "author": {"@type": "Organization", "name": BRAND, "url": SITE + "/"},
+                 "publisher": {"@type": "Organization", "name": BRAND, "url": SITE + "/"},
+                 "mainEntityOfPage": {"@type": "WebPage", "@id": SITE + "/" + art["path"]},
+                 "keywords": art["keywords"]},
+                {"@type": "FAQPage", "mainEntity": faq_entities},
+            ],
+        }, ensure_ascii=False)
+        body = hero + article + related
+        write(art["path"], page(
+            g["title"] + " | " + BRAND,
+            art["desc"],
+            body, B, "guides", art["path"], og_type="article",
+            keywords=art["keywords"],
+            jsonld='<script type="application/ld+json">' + ld + '</script>'))
 
 
 # =========================================================
@@ -1292,12 +1327,13 @@ def build_misc():
 </section>'''
     write("404.html", page("页面未找到 - " + BRAND, "页面未找到，请返回首页或产品中心继续浏览。", body, B, "", "404.html", show_cta=False))
 
-    paths = ["", "products.html", "guides.html", GUIDE_PATH, "about.html", "contact.html", "inquiry.html", "domains.html"] + [
+    guide_paths = [art["path"] for art in GUIDE_ARTICLES]
+    paths = ["", "products.html", "guides.html"] + guide_paths + ["about.html", "contact.html", "inquiry.html", "domains.html"] + [
         "products/" + p["slug"] + ".html" for p in PRODUCTS
     ]
     urls = "".join(
         '  <url><loc>' + SITE + '/' + p + '</loc><lastmod>' + TODAY + '</lastmod><changefreq>weekly</changefreq><priority>' +
-        ('1.0' if p == "" else '0.8' if p in ("products.html", "domains.html", "guides.html", GUIDE_PATH) else '0.6') + '</priority></url>\n'
+        ('1.0' if p == "" else '0.8' if p in ("products.html", "domains.html", "guides.html", *guide_paths) else '0.6') + '</priority></url>\n'
         for p in paths
     )
     write("sitemap.xml", '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' + urls + '</urlset>\n')
@@ -1319,7 +1355,7 @@ def main():
     build_guides()
     build_guide_article()
     build_misc()
-    print("完成。共生成", 8 + len(PRODUCTS) + 4, "个 HTML/附属文件。")
+    print("完成。共生成", 8 + len(PRODUCTS) + len(GUIDE_ARTICLES) + 4, "个 HTML/附属文件。")
 
 
 if __name__ == "__main__":

@@ -117,7 +117,7 @@ def render_markdown(md, base=""):
                 sid = "sec-%d" % sec
                 out.append('<h2 id="' + sid + '">' + inline(text, base) + "</h2>")
                 toc.append((sid, toc_label(text)))
-                if plain(text) == "常见问题":
+                if toc_label(text) == "常见问题":
                     in_faq = faq_open = True
                     out.append('<div class="faq faq--article">')
             elif level == 3:
