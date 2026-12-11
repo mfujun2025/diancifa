@@ -103,6 +103,14 @@ git push origin main
 git push --force-with-lease origin main:gh-pages
 ```
 
+`git push` 因网络或凭证不可用时，改用 GitHub Git Data API 部署（脚本按本地 `HEAD~1..HEAD` 的差异文件推送，自动完成 blobs → tree → commit → 更新分支）：
+
+```bash
+python tools/deploy_api.py
+```
+
+> 注意：API 通道每次只推送「最近一次本地提交」变更的文件，推送前请确保改动已 commit。
+
 如果不想维护两个分支，可在仓库 Settings → Pages 把发布源改为 `main` / `/(root)`，之后只推送 `main` 即可。
 
 > 提示：DNS 未生效前不要添加 `CNAME`，否则 GitHub Pages 会把 `github.io` 地址重定向到未解析的域名，导致预览地址也无法访问。境内服务器还需按法规完成 ICP 备案；使用 GitHub Pages 时请自行评估合规要求。
