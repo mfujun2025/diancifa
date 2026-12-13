@@ -17,6 +17,7 @@
 | 技术长文 · 系统指南 | `guides/solenoid-valve-guide.html` | 约 1.1 万字：原理、类型、参数、场景、选型、安装维护、故障排查、误区、FAQ、结语；含目录与相关产品 |
 | 技术长文 · 选型对照 | `guides/solenoid-valve-comparison.html` | 约 6600 字：电磁阀 / 电动阀 / 气动阀的驱动方式、动作目标、断电行为、配套条件与维护成本对比，按场景选型速查表、混合方案与改造路径、FAQ |
 | 技术长文 · 故障排查 | `guides/solenoid-valve-troubleshooting.html` | 约 6200 字：按「电气层 → 介质与压差层 → 机械层」分层排查通电不动作、有电不通流、关不严、外漏、线圈烧毁等故障，附易损件更换清单与维修复装调试步骤、FAQ |
+| 技术长文 · 应用场景 | `guides/solenoid-valve-applications.html` | 约 4500 字：水用、气动、蒸汽、食品、腐蚀性介质、油液、真空与防爆等场景的典型配置、选型重点、维护关注点与常见坑，附场景速查表与场景化询价清单、FAQ |
 | 关于我们 | `about.html` | 站点定位、服务内容、工作方式 |
 | 联系我们 | `contact.html` | 邮箱 / QQ / 一键复制 / 询价入口 |
 | 询价订购 | `inquiry.html` | 询价单表单（生成邮件 + 复制内容），支持 `?model=` 带入型号 |
@@ -36,7 +37,8 @@
 ├── content/                  # 长文 Markdown 源文件
 │   ├── solenoid-valve-guide.md       # 系统指南（约 1.1 万字）
 │   ├── solenoid-valve-comparison.md  # 选型对照（约 6600 字）
-│   └── solenoid-valve-troubleshooting.md # 故障排查（约 6200 字）
+│   ├── solenoid-valve-troubleshooting.md # 故障排查（约 6200 字）
+│   └── solenoid-valve-applications.md # 应用场景（约 4500 字）
 ├── assets/
 │   ├── css/style.css         # 全站样式（含响应式断点 1024 / 820 / 600）
 │   ├── js/main.js            # 导航、筛选、复制、询价表单、目录高亮、toast
